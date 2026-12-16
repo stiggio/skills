@@ -52,7 +52,7 @@ Open the Storybook entry for code samples: `https://widgets.stigg.io/?path=/stor
 | Use case | Provider config |
 |---|---|
 | Public pricing page (anonymous visitors) | `<StiggProvider apiKey="<CLIENT_KEY>">` — no `customerId` |
-| In-app upgrade prompt (signed-in) | `<StiggProvider apiKey="<CLIENT_KEY>" customerId="<CUSTOMER_ID>">` — paywall scopes to the customer |
+| In-app upgrade prompt (signed-in) | `<StiggProvider apiKey="<CLIENT_KEY>" customerId="<CUSTOMER_ID>" customerToken={customerToken}>` — paywall scopes to the customer; the token is signed by your backend (`stigg-api/references/auth.md`) |
 
 ## Composition with Customer Portal
 
@@ -74,5 +74,5 @@ The portal uses the same paywall in its "Plan picker" section. Pass any custom p
 | Hard-coding plan cards alongside the `Paywall` "to be safe" | Don't — the paywall auto-syncs to your catalog. Mixing breaks consistency. |
 | Treating `onPlanSelected` as a navigation hook | It carries `intentionType` — use it to branch. Trial vs upgrade vs custom-plan request are different flows. |
 | Skipping `resourceId` on multi-active products | Paywall renders the wrong context. Always pass it. |
-| Using the publishable key + a non-public customer ID | Without client-side security hardening, the customer ID is forgeable. Enable HMAC signed customer tokens for production. |
+| Passing `customerId` without `customerToken` | On a hardened environment (the default for accounts created from December 15, 2026) the widget renders empty, with no error. Elsewhere the customer ID is forgeable. Always pass a backend-signed `customerToken`. |
 | Not handling `REQUEST_CUSTOM_PLAN_ACCESS` | Customers click "Contact us" and your handler does nothing. Route to a sales-led flow. |

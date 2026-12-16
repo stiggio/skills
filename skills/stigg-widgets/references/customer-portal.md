@@ -16,7 +16,11 @@ The portal renders four core sections (each is also exposed as a standalone comp
 ```tsx
 import { StiggProvider, CustomerPortal, Paywall } from '@stigg/react-sdk';
 
-<StiggProvider apiKey="<STIGG_CLIENT_API_KEY>" customerId="<LOGGED_IN_CUSTOMER_ID>">
+<StiggProvider
+  apiKey="<STIGG_CLIENT_API_KEY>"
+  customerId="<LOGGED_IN_CUSTOMER_ID>"
+  customerToken={customerToken} // signed by your backend, see stigg-api/references/auth.md
+>
   <CustomerPortal
     paywallComponent={<Paywall />}
     theme={{ /* … */ }}

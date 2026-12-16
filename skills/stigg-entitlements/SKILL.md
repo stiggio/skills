@@ -52,6 +52,7 @@ import Stigg from '@stigg/js-client-sdk';
 const stiggClient = Stigg.initialize({
   apiKey: 'client-...',          // publishable key, not server key
   customerId: 'customer-123',
+  customerToken,                 // signed by your backend, see stigg-api/references/auth.md
 });
 await stiggClient.waitForInitialization();
 

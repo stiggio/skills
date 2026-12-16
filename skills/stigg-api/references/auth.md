@@ -75,12 +75,12 @@ const stigg = await Stigg.initialize({ apiKey: process.env.STIGG_SERVER_API_KEY!
 ```tsx
 import { StiggProvider } from '@stigg/react-sdk';
 
-<StiggProvider apiKey="client-..." customerId="customer-123">
+<StiggProvider apiKey="client-..." customerId="customer-123" customerToken={customerToken}>
   {children}
 </StiggProvider>
 ```
 
-**Publishable key** only.
+**Publishable key** only, plus a `customerToken` signed by your backend (see [Client-side security hardening](#client-side-security-hardening)).
 
 ### Direct REST
 
@@ -105,7 +105,23 @@ curl -X POST https://api.stigg.io/graphql \
 
 The publishable key is visible in client-side code by design. To prevent unauthorized cross-customer access, Stigg supports **HMAC SHA256 signed customer tokens**: your backend signs a token tied to the customer ID, the frontend includes it on every request, Stigg validates.
 
-Enable from the publishable key's **detail panel → Overview**. Full guide: [Hardening client-side access](https://docs.stigg.io/api-and-sdks/integration/frontend/hardening-client-side-access).
+**Default:** environments in accounts created from December 15, 2026 are hardened from the start. A request with a `customerId` but no valid token is refused, and widgets render empty with no error message. Older accounts keep their current setting until they turn it on. Turn it on or off in the publishable key's **detail panel → Overview**.
+
+Sign the token on your backend with the environment's **signing secret** (Developer → API keys → publishable key's detail panel). Never ship the secret to the browser.
+
+```ts
+// Backend: return this to the logged-in user's session
+import { createHmac } from 'crypto';
+
+export function createCustomerToken(customerId: string, signingSecret: string): string {
+  const signature = createHmac('sha256', signingSecret).update(customerId).digest('hex');
+  return `HMAC-SHA256 ${customerId}:${signature}`;
+}
+```
+
+Pass it as `customerToken` next to `customerId`: a `<StiggProvider>` prop in React, the same field in `Stigg.initialize()` for `@stigg/js-client-sdk`, or `stigg.setCustomerId(customerId, customerToken)` when the customer signs in later. Anonymous calls with no `customerId` (a public pricing page) need no token.
+
+Full guide: [Hardening client-side access](https://docs.stigg.io/api-and-sdks/integration/frontend/hardening-client-side-access).
 
 ## Audit trail
 
@@ -134,5 +150,5 @@ No action required — existing integrations continue to work.
 - **Sharing one full-access key across many services.** A leak compromises the whole environment. Use scoped keys.
 - **Hard-coding keys in source.** Use env vars, secret managers, or the platform's secret store. Rotate any key that appears in a commit, even briefly.
 - **Reusing one key across environments.** Keys are environment-bound by design. Don't try to "shortcut" multi-env setups by reusing keys — you can't.
-- **Putting the publishable key in production without client-side hardening.** Customers can see each other's data without it. Enable HMAC signed tokens.
+- **Passing `customerId` without `customerToken`.** On a hardened environment the widgets render empty with no error. On a permissive one, customers can see each other's data. Always sign the token on your backend and keep hardening enforced.
 - **Treating `Expiring soon` as harmless.** It's a countdown. Update services *before* expiration, not after.
