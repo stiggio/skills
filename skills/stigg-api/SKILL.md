@@ -29,7 +29,7 @@ Default per-environment. Unrestricted within that environment, and **automatical
 
 ### Publishable key
 
-Designed for frontend / mobile SDKs. Read-only and **immutable** — its scope cannot be widened. Safe to ship in client-side code by design, but turn on **client-side security hardening** for production (HMAC SHA256 signed customer tokens — configure under the publishable key's detail panel).
+Designed for frontend / mobile SDKs. Read-only and **immutable** — its scope cannot be widened. Safe to ship in client-side code by design, but pair it with **client-side security hardening**: a backend-signed HMAC SHA256 `customerToken` for each customer. Accounts created from December 15, 2026 enforce it by default; older accounts turn it on under the publishable key's detail panel. See `references/auth.md`.
 
 > **Never put a full-access or scoped server key in the browser, in a public repo, or in a frontend bundle. Use environment variables on the server.**
 
@@ -150,7 +150,11 @@ const stigg = await Stigg.initialize({
 ```tsx
 import { StiggProvider } from '@stigg/react-sdk';
 
-<StiggProvider apiKey="<STIGG_CLIENT_API_KEY>" customerId="<LOGGED_IN_CUSTOMER_ID>">
+<StiggProvider
+  apiKey="<STIGG_CLIENT_API_KEY>"
+  customerId="<LOGGED_IN_CUSTOMER_ID>"
+  customerToken={customerToken} // signed by your backend, see stigg-api/references/auth.md
+>
   {children}
 </StiggProvider>
 ```
@@ -170,6 +174,7 @@ Stigg enforces per-environment, per-endpoint rate limits. Production hot paths m
 | `401` after a rotation | Old key exceeded its grace period | Switch services to the new key. |
 | `403 Forbidden` | Scoped key lacks permission for the resource | Grant the missing permission, or use a wider key. |
 | Frontend SDK shows other customers' data | Missing client-side hardening | Enable HMAC signed customer tokens on the publishable key. |
+| Widgets render empty, console shows `Identity forbidden` or `Authentication failed` | Environment is hardened (the default for accounts created from December 15, 2026) and `customerToken` is missing or wrong | Sign the token on your backend with the environment's signing secret and pass it as `customerToken` — see `references/auth.md`. |
 | Production "Stigg" calls hitting sandbox | Wrong key in env config | Keys are environment-bound — verify and replace. |
 
 ## When NOT to Use This Skill

@@ -35,7 +35,11 @@ import { StiggProvider } from '@stigg/react-sdk';
 
 export function App() {
   return (
-    <StiggProvider apiKey="<STIGG_CLIENT_API_KEY>" customerId="<LOGGED_IN_CUSTOMER_ID>">
+    <StiggProvider
+      apiKey="<STIGG_CLIENT_API_KEY>"
+      customerId="<LOGGED_IN_CUSTOMER_ID>"
+      customerToken={customerToken} // signed by your backend, see stigg-api/references/auth.md
+    >
       <NestedComponents />
     </StiggProvider>
   );
@@ -44,7 +48,7 @@ export function App() {
 
 Next.js: same — `@stigg/react-sdk` supports SSR, no separate package. Vanilla JS: `@stigg/js-client-sdk`. Vue: `@stigg/vue-sdk` follows the same provider shape — see docs.stigg.io.
 
-> **Production setup must include client-side security hardening** (HMAC SHA256 signed customer tokens). Configure under the publishable key's detail panel. See `stigg-api/references/auth.md`.
+> **Pass a `customerToken` whenever you pass a `customerId`.** It is an HMAC SHA256 token your backend signs for the logged-in customer. Environments in accounts created from December 15, 2026 enforce it by default: without the token, customer-scoped widgets (Customer Portal, Checkout, credit widgets) render empty, with no error message. Older accounts can turn enforcement on in the publishable key's detail panel. How to sign the token: `stigg-api/references/auth.md`.
 
 ## Composition: Customer Portal + Paywall
 

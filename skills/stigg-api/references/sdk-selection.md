@@ -38,7 +38,11 @@ Direct HTTP is fine for production — Stigg's API is the contract. The SDKs are
 ```tsx
 import { StiggProvider } from '@stigg/react-sdk';
 
-<StiggProvider apiKey="<STIGG_CLIENT_API_KEY>" customerId="<LOGGED_IN_CUSTOMER_ID>">
+<StiggProvider
+  apiKey="<STIGG_CLIENT_API_KEY>"
+  customerId="<LOGGED_IN_CUSTOMER_ID>"
+  customerToken={customerToken} // signed by your backend, see stigg-api/references/auth.md
+>
   <NestedComponents />
 </StiggProvider>
 ```
@@ -54,6 +58,7 @@ import { Stigg } from '@stigg/js-client-sdk';
 const stiggClient = Stigg.initialize({
   apiKey: 'client-...',
   customerId: 'customer-123',
+  customerToken, // signed by your backend, see stigg-api/references/auth.md
 });
 await stiggClient.waitForInitialization();
 ```
@@ -62,7 +67,7 @@ await stiggClient.waitForInitialization();
 
 `@stigg/vue-sdk` exists for Vue projects; the Embed SDK supports drop-in iframe / CDN-style integration. See the SDK pages on docs.stigg.io for stack-specific snippets.
 
-All frontend SDKs use the **publishable** (`client-`) key, never a server key. Production deployments should also enable client-side security hardening (HMAC SHA256 signed customer tokens) — see `stigg-api/references/auth.md`.
+All frontend SDKs use the **publishable** (`client-`) key, never a server key. Pass a backend-signed `customerToken` with every `customerId`: environments in accounts created from December 15, 2026 refuse requests without it — see `stigg-api/references/auth.md`.
 
 ## Picking SDK vs raw HTTP (backend)
 
